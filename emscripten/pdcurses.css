@@ -1,0 +1,154 @@
+@layer pdcurses { 
+  @keyframes blink-cursor {
+
+    0%,
+    100% {}
+
+    50% {
+      opacity: 0;
+    }
+  }
+
+  .bold {
+    font-weight: 700;
+  }
+
+  .cell {
+    background-color: transparent;
+    color: var(--pdc-fg-color);
+    grid-column: var(--pdc-col);
+    grid-row: 1;
+    height: 100%;
+    overflow: visible;
+    position: relative;
+    width: 100%;
+
+    &.blink {
+      opacity: var(--pdc-blink-cell-opacity);
+    }
+
+    &.underline {
+      background-image: linear-gradient(to right, var(--pdc-line-color, var(--pdc-fg-color)));
+      background-size: 100% 1px;
+      background-position: left calc(100% - var(--pdc-underline-offset, 2.5px));
+      background-repeat: no-repeat;
+    }
+  }
+
+  .cursor {
+    animation: blink-cursor 1.2s steps(1) infinite;
+    background-color: var(--pdc-bg-color);
+    color: var(--pdc-fg-color);
+    grid-column: var(--pdc-cursor-col);
+    grid-row: var(--pdc-cursor-row);
+    height: 1lh;
+    min-width: 1ch;
+    overflow: visible;
+    width: fit-content;
+    will-change: opacity;
+
+    &.underline {
+      background-image: linear-gradient(to right, var(--pdc-line-color, var(--pdc-fg-color)));
+      background-size: 100% 1px;
+      background-position: left calc(100% - var(--pdc-underline-offset, 2.5px));
+      background-repeat: no-repeat;
+    }
+  }
+
+  .italic {
+    font-style: italic;
+  }
+
+  .layer {
+    color: transparent;
+    grid-column: 1;
+    grid-row: 1;
+    height: 100%;
+    position: relative;
+    width: var(--pdc-layer-width);
+    z-index: var(--pdc-layer);
+
+    &.bg {
+      background-image: var(--pdc-bg-gradients);
+      background-position: 0 0;
+      background-repeat: no-repeat;
+      background-size: 100% 100%;
+    }
+
+    &.cells {
+      display: grid;
+      grid-auto-columns: 1ch;
+    }
+
+    &.text {
+      -webkit-background-clip: text;
+      background-clip: text;
+      background-image: var(--pdc-fg-gradients);
+      background-position: 0 0;
+      background-repeat: no-repeat;
+      background-size: 100% 100%;
+    }
+
+    &.underline {
+      background-image: var(--pdc-underline-gradients);
+      background-position: left calc(100% - var(--pdc-underline-offset, 2.5px));
+      background-repeat: no-repeat;
+      background-size: 100% 1px
+    }
+  }
+
+  .row {
+    display: grid;
+    grid-column: 1;
+    grid-row: var(--pdc-row);
+    height: 1lh;
+    position: relative;
+    z-index: calc(-1 * var(--pdc-row));
+  }
+
+  .screen {
+    --pdc-blink-cell-opacity: 1;
+    align-items: start;
+    background-color: black;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    cursor: default;
+    display: grid;
+    /* The "" ensures fallback if --pdc-font-family is missing or an invalid value for font-family */
+    font-family: var(--pdc-font-family, ""), monospace, emoji;
+    font-size: var(--pdc-font-size, 1rem);
+    grid-auto-columns: var(--pdc-col-size, 1ch);
+    grid-auto-rows: var(--pdc-row-size, 1lh);
+    height: 100dvh;
+    inset: 0;
+    justify-content: start;
+    line-height: var(--pdc-line-height, 1.2);
+    margin: 0;
+    max-height: none;
+    max-width: none;
+    outline: none;
+    overflow: hidden;
+    padding: 0;
+    text-align: left;
+    white-space: pre;
+    width: 100dvw;
+
+    &.pdc-fallback-fonts {
+      font-family: monospace, emoji;
+    }
+  }
+
+  .screen * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  .screen:not([open]) {
+    /* Keep the closed screen measurable for resize detection. */
+    position: fixed;
+    visibility: hidden;
+    pointer-events: none;
+  }
+}

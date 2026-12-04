@@ -1,0 +1,14 @@
+{
+  "name": "pdcurses-browser-tests",
+  "private": true,
+  "scripts": {
+    "playwright:install": "playwright install",
+    "playwright:install:deps": "playwright install --with-deps",
+    "build": "cmake -E chdir .. cmake --preset browser-tests && cmake -E chdir .. cmake --build --preset browser-tests",
+    "test:browser": "cmake -E chdir .. ctest --preset browser-tests",
+    "ci": "npm run build && npm run test:browser"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.63.0"
+  }
+}

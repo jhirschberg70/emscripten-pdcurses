@@ -1,0 +1,15 @@
+*.o
+*.a
+*.js
+*.wasm
+!tests/playwright.config.js
+!emscripten/browser-shell.js
+!emscripten/demos.js
+!emscripten/pdcurses.js
+!tests/browser/*.js
+node_modules/
+playwright-report/
+test-results/
+ncurses/
+build/
+CMakeUserPresets.json

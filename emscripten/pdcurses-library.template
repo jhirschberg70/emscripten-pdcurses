@@ -1,0 +1,144 @@
+addToLibrary({
+  $pdc_state: {},
+  $pdc_state__postset: __PDC_RENDERER_POSTSET__,
+  $pdc_renderer__deps: ['$pdc_state'],
+  $pdc_renderer: function() {
+    if (!pdc_state.renderer) {
+      pdc_state.renderer = pdc_state.create();
+      if (typeof window['__PDCursesTestInternal']?.['attachRenderer'] === 'function')
+        window['__PDCursesTestInternal']['attachRenderer'](pdc_state.renderer);
+    }
+    return pdc_state.renderer;
+  },
+  pdc_js_init_color__deps: ['$pdc_renderer'],
+  pdc_js_init_color__proxy: 'sync',
+  pdc_js_init_color: function(color, rgb) { pdc_renderer().PDC_init_color(color, rgb); },
+  pdc_js_reset_prog_mode__deps: ['$pdc_renderer'],
+  pdc_js_reset_prog_mode__proxy: 'sync',
+  pdc_js_reset_prog_mode: function() { pdc_renderer().PDC_reset_prog_mode(); },
+  pdc_js_resize_screen__deps: ['$pdc_renderer'],
+  pdc_js_resize_screen__proxy: 'sync',
+  pdc_js_resize_screen: function() { return pdc_renderer().PDC_resize_screen(); },
+  pdc_js_scr_close__deps: ['$pdc_renderer'],
+  pdc_js_scr_close__proxy: 'sync',
+  pdc_js_scr_close: function() { pdc_renderer().PDC_scr_close(); },
+  pdc_js_scr_free__deps: ['$pdc_renderer'],
+  pdc_js_scr_free__proxy: 'sync',
+  pdc_js_scr_free: function() { pdc_renderer().PDC_scr_free(); },
+  pdc_js_scr_open__deps: ['$pdc_renderer'],
+  pdc_js_scr_open__proxy: 'sync',
+  pdc_js_scr_open: function(flag) {
+    const config = Module['pdcurses'];
+    const pageSync = config && config['pageSync'];
+    pdc_renderer().PDC_scr_open_async(HEAP32, flag, pageSync).catch((error) => {
+      console.error('PDCurses screen initialization failed:', error);
+      Atomics.store(HEAP32, flag >>> 2, 2);
+      Atomics.notify(HEAP32, flag >>> 2);
+    });
+  },
+  pdc_js_doupdate__deps: ['$pdc_renderer'],
+  pdc_js_doupdate__proxy: 'sync',
+  pdc_js_doupdate: function(line_color) { pdc_renderer().PDC_doupdate(line_color); },
+  pdc_js_gotoyx__deps: ['$pdc_renderer'],
+  pdc_js_gotoyx__proxy: 'sync',
+  pdc_js_gotoyx: function(row, col) { pdc_renderer().PDC_gotoyx(row, col); },
+  pdc_js_transform_line__deps: ['$pdc_renderer'],
+  pdc_js_transform_line__proxy: 'sync',
+  pdc_js_transform_line: function(buffer, row, col, len) {
+    pdc_renderer().PDC_transform_line(HEAPU32, buffer >>> 2, row, col, len);
+  },
+  pdc_js_key_notify__deps: ['$pdc_renderer'],
+  pdc_js_key_notify__proxy: 'sync',
+  pdc_js_key_notify: function(flag) { pdc_renderer().set_key_notify(HEAP32, flag); },
+  pdc_js_flushinp__deps: ['$pdc_renderer'],
+  pdc_js_flushinp__proxy: 'sync',
+  pdc_js_flushinp: function() { pdc_renderer().PDC_flushinp(); },
+  pdc_js_get_key__deps: ['$pdc_renderer'],
+  pdc_js_get_key__proxy: 'sync',
+  pdc_js_get_key: function() { return pdc_renderer().PDC_get_key(); },
+  pdc_js_mouse_event__deps: ['$pdc_renderer'],
+  pdc_js_mouse_event__proxy: 'sync',
+  pdc_js_mouse_event: function(ptr) {
+    const evt = pdc_renderer().dequeue_mouse_event();
+    if (!evt) return;
+    HEAP32[ptr >> 2] = evt.x;
+    HEAP32[(ptr + 4) >> 2] = evt.y;
+    HEAP16[(ptr + 8) >> 1] = evt.button0;
+    HEAP16[(ptr + 10) >> 1] = evt.button1;
+    HEAP16[(ptr + 12) >> 1] = evt.button2;
+    HEAP32[(ptr + 16) >> 2] = evt.changes;
+  },
+  pdc_js_get_modifiers__deps: ['$pdc_renderer'],
+  pdc_js_get_modifiers__proxy: 'sync',
+  pdc_js_get_modifiers: function() { return pdc_renderer().PDC_get_modifiers(); },
+  pdc_js_mouse_set__deps: ['$pdc_renderer'],
+  pdc_js_mouse_set__proxy: 'sync',
+  pdc_js_mouse_set: function(enabled) { pdc_renderer().PDC_mouse_set(enabled); },
+  pdc_js_get_keyboard_binary__deps: ['$pdc_renderer'],
+  pdc_js_get_keyboard_binary__proxy: 'sync',
+  pdc_js_get_keyboard_binary: function() { return pdc_renderer().PDC_get_keyboard_binary(); },
+  pdc_js_set_keyboard_binary__deps: ['$pdc_renderer'],
+  pdc_js_set_keyboard_binary__proxy: 'sync',
+  pdc_js_set_keyboard_binary: function(enabled) { pdc_renderer().PDC_set_keyboard_binary(enabled); },
+  pdc_js_get_columns__deps: ['$pdc_renderer'],
+  pdc_js_get_columns__proxy: 'sync',
+  pdc_js_get_columns: function() { return pdc_renderer().PDC_get_columns(); },
+  pdc_js_get_rows__deps: ['$pdc_renderer'],
+  pdc_js_get_rows__proxy: 'sync',
+  pdc_js_get_rows: function() { return pdc_renderer().PDC_get_rows(); },
+  pdc_js_curs_set__deps: ['$pdc_renderer'],
+  pdc_js_curs_set__proxy: 'sync',
+  pdc_js_curs_set: function(visibility) { pdc_renderer().PDC_curs_set(visibility); },
+  pdc_js_set_tabsize__deps: ['$pdc_renderer'],
+  pdc_js_set_tabsize__proxy: 'sync',
+  pdc_js_set_tabsize: function(tabsize) { pdc_renderer().PDC_set_tabsize(tabsize); },
+  pdc_js_beep__deps: ['$pdc_renderer'],
+  pdc_js_beep__proxy: 'sync',
+  pdc_js_beep: function() { pdc_renderer().PDC_beep(); },
+  pdc_js_tracedump__deps: ['$FS', '$UTF8ToString'],
+  pdc_js_tracedump__proxy: 'sync',
+  pdc_js_tracedump: function(path) {
+    try {
+      const contents = FS.readFile(UTF8ToString(path));
+      const url = URL.createObjectURL(new Blob([contents], { type: 'application/octet-stream' }));
+      try {
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'trace';
+        document.body.append(link);
+        try {
+          link.click();
+        } finally {
+          link.remove();
+        }
+      } finally {
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
+      }
+      return 0;
+    } catch (error) {
+      console.error('tracedump(): Unable to request trace download:', error);
+      return -1;
+    }
+  },
+  pdc_js_getclipboard__deps: ['$pdc_renderer', 'malloc'],
+  pdc_js_getclipboard__proxy: 'sync',
+  pdc_js_getclipboard: function(status, contents, length) {
+    pdc_renderer().PDC_getclipboard_async(HEAP32, status, (text) => {
+      if (!text.length) return 2;
+      const bytes = new TextEncoder().encode(text);
+      if (bytes.length > 0x7fffffff) return 3;
+      const ptr = _malloc(bytes.length + 1);
+      if (!ptr) return 3;
+      HEAPU8.set(bytes, ptr);
+      HEAPU8[ptr + bytes.length] = 0;
+      HEAP32[contents >> 2] = ptr;
+      HEAP32[length >> 2] = bytes.length;
+      return 0;
+    });
+  },
+  pdc_js_setclipboard__deps: ['$pdc_renderer'],
+  pdc_js_setclipboard__proxy: 'sync',
+  pdc_js_setclipboard: function(contents, length, status) {
+    pdc_renderer().PDC_setclipboard_async(HEAPU8.slice(contents, contents + length), HEAP32, status);
+  },
+});

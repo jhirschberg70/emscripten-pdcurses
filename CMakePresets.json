@@ -1,0 +1,69 @@
+{
+  "version": 3,
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 21,
+    "patch": 0
+  },
+  "configurePresets": [
+    {
+      "name": "base",
+      "hidden": true,
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/${presetName}",
+      "toolchainFile": "$env{EMSDK}/upstream/emscripten/cmake/Modules/Platform/Emscripten.cmake",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_INSTALL_PREFIX": "$env{EMSDK}/upstream/emscripten/system"
+      }
+    },
+    {
+      "name": "library",
+      "inherits": "base",
+      "cacheVariables": {
+        "PDCURSES_BUILD_DEMOS": "OFF"
+      }
+    },
+    {
+      "name": "demos",
+      "inherits": "base"
+    },
+    {
+      "name": "debug-library",
+      "inherits": "library",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug"
+      }
+    },
+    {
+      "name": "debug-demos",
+      "inherits": "base",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug"
+      }
+    },
+    {
+      "name": "browser-tests",
+      "inherits": "base",
+      "cacheVariables": {
+        "PDCURSES_BUILD_DEMOS": "OFF",
+        "PDCURSES_BUILD_FIXTURES": "ON",
+        "PDCURSES_BROWSER_TESTS": "ON"
+      }
+    }
+  ],
+  "buildPresets": [
+    { "name": "library", "configurePreset": "library", "targets": ["pdcurses"] },
+    { "name": "debug-library", "configurePreset": "debug-library", "targets": ["pdcurses"] },
+    { "name": "demos", "configurePreset": "demos", "targets": ["demos"] },
+    { "name": "debug-demos", "configurePreset": "debug-demos" },
+    { "name": "browser-tests", "configurePreset": "browser-tests", "targets": ["fixtures"] }
+  ],
+  "testPresets": [
+    {
+      "name": "browser-tests",
+      "configurePreset": "browser-tests",
+      "output": { "outputOnFailure": true }
+    }
+  ]
+}

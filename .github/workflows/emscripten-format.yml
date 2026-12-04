@@ -1,0 +1,30 @@
+name: C formatting
+
+on:
+  pull_request:
+    paths:
+      - "emscripten/*.c"
+      - "emscripten/.clang-format"
+      - "pdcurses/*.c"
+      - "pdcurses/.clang-format"
+      - ".github/workflows/emscripten-format.yml"
+  push:
+    branches:
+      - "main"
+      - "master"
+    paths:
+      - "emscripten/*.c"
+      - "emscripten/.clang-format"
+      - "pdcurses/*.c"
+      - "pdcurses/.clang-format"
+      - ".github/workflows/emscripten-format.yml"
+
+jobs:
+  clang-format:
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check formatting
+        run: |
+          cmp emscripten/.clang-format pdcurses/.clang-format
+          clang-format-21 --dry-run --Werror emscripten/*.c pdcurses/*.c
