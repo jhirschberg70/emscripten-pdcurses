@@ -1,4 +1,4 @@
-# EPDCurses
+# Emscripten PDCurses
 
 Emscripten PDCurses (EPDCurses) is a Curses library for C applications compiled
 with [Emscripten] and run in a web browser. It started as a fork of [PDCurses],
@@ -8,7 +8,7 @@ browsers**. Other platforms aren't supported and aren't planned.
 The library provides a wide-character build, a browser-based screen and
 keyboard/mouse input, and access to browser clipboard functionality.
 See the [compatibility guide](docs/COMPATIBILITY.md) for information on
-porting/developing an application; it describes important differences and
+porting/developing applications; it describes important differences and
 limitations.
 
 ## Requirements

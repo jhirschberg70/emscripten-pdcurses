@@ -1,8 +1,8 @@
-# Porting applications to EPDCurses
+# Porting applications to Emscripten PDCurses
 
-EPDCurses runs PDCurses applications compiled with Emscripten in a browser.
-When moving an application from a native PDCurses build, account for these
-browser-specific differences.
+Emscripten PDCurses (EPDCurses) runs PDCurses applications compiled with
+Emscripten in a browser. When moving an application from a native PDCurses
+build, account for these browser-specific differences.
 
 ## Application thread and startup
 
@@ -146,10 +146,9 @@ if the application needs durable user files.
 
 Some PDCurses platform extensions have no browser implementation:
 
-- Like PDCurses, `PDC_set_title()` is declared but not implemented. Set page
+- `PDC_set_title()` is declared but not implemented. Set page
   metadata such as `document.title` in the JavaScript host instead.
-- As with the SDL1, SDL2, and X11 native builds of PDCurses,
-  `PDC_get_cursor_mode()` returns `0`; it does not report a native hardware
+- `PDC_get_cursor_mode()` returns `0`; it does not report a native hardware
   cursor shape.
 - `PDC_save_screen_mode()`, `PDC_restore_screen_mode()`, and
   `PDC_reset_shell_mode()` aren't applicable to EPDCurses. 

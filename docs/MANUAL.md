@@ -1,9 +1,9 @@
-# EPDCurses API manual
+# Emscripten PDCurses API manual
 
-This reference describes the Curses API in this Emscripten/browser
-implementation. See the [compatibility guide](COMPATIBILITY.md) for
-browser restrictions and migration differences. The upstream-derived
-portability tables compare API names, not browser feature guarantees.
+This reference describes the Curses API for Emscripten PDCurses (EPDCurses). See
+the [compatibility guide](COMPATIBILITY.md) for browser restrictions and
+migration differences. The upstream-derived portability tables compare API
+names, not browser feature guarantees.
 
 Definitions and Variables (curses.h)
 ====================================
@@ -47,7 +47,9 @@ There are 256 color pairs (8 bits), 8 bits for modifiers, and 16 bits for
 character data. The modifiers are bold (A_BOLD/WA_BOLD), underline
 (A_UNDERLINE/WA_UNDERLINE), right-line (A_RIGHT/WA_RIGHT), left-line
 (A_LEFT/WA_LEFT), italic (A_ITALIC/WA_ITALIC), reverse (A_REVERSE/WA_REVERSE)
-and blink (A_BLINK/WA_BLINK), plus the alternate character set indicator (A_ALTCHARSET/WA_ALTCHARSET). EPDCurses doesn't render the right-line and left-line modifiers.
+and blink (A_BLINK/WA_BLINK), plus the alternate character set indicator
+(A_ALTCHARSET/WA_ALTCHARSET). EPDCurses doesn't render the right-line and
+left-line modifiers.
 
 
 

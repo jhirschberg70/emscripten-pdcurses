@@ -1,11 +1,11 @@
-EPDCurses User's Guide
+Emscripten PDCurses User's Guide
 =====================
 
-EPDCurses runs Curses applications compiled with Emscripten in a browser,
-not in a native terminal. Start with the [build and integration
+Emscripten PDCurses (EPDCurses) runs Curses applications compiled with Emscripten in a
+browser, not in a native terminal. Start with the [build and integration
 instructions](../README.md) and consult the [compatibility
-guide](COMPATIBILITY.md) for browser-specific behavior and limitations.
-All Curses calls must come from one application thread.
+guide](COMPATIBILITY.md) for browser-specific behavior and limitations. All
+Curses calls must come from one application thread.
 
 Curses Overview
 ---------------
