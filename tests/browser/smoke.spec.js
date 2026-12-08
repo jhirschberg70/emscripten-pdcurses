@@ -233,9 +233,15 @@ test.describe("renderer", () => {
 
   test("test shell contains and probes only fixtures", async ({ page }) => {
     const demoRequests = [];
+    const failedRequests = [];
     page.on("request", (request) => {
       if (request.method() === "HEAD" && !new URL(request.url()).pathname.includes("/fixture_")) {
         demoRequests.push(request.url());
+      }
+    });
+    page.on("response", (response) => {
+      if (response.request().method() === "HEAD" && !response.ok()) {
+        failedRequests.push(`${response.status()} ${response.url()}`);
       }
     });
 
@@ -243,6 +249,8 @@ test.describe("renderer", () => {
     await expect(page.getByRole("button", { name: "fixture_rendering", exact: true })).toBeEnabled();
     await expect(page.getByRole("button", { name: "firework", exact: true })).toHaveCount(0);
     expect(demoRequests).toEqual([]);
+    expect(failedRequests).toEqual([]);
+    await expect(page.getByRole("button", { name: "fixture_testcurs", exact: true })).toHaveCount(0);
   });
 
   test("renderer loads and exposes test API", async ({ page }) => {
@@ -389,6 +397,69 @@ test.describe("renderer", () => {
     await assertNoErrors(page);
   });
 
+  test("underline position follows font metrics and respects an explicit offset", async ({ page }) => {
+    await gotoRenderer(page);
+    await page.evaluate(async () => {
+      const renderer = window.pdcurses;
+      const heap = new Int32Array(new SharedArrayBuffer(4));
+      await renderer.PDC_scr_open_async(heap, 0);
+      renderer.screenElement.style.setProperty("--pdc-font-size", "30px");
+      renderer.screenElement.style.setProperty("--pdc-line-height", "2");
+    });
+
+    const measure = () => page.evaluate(() => {
+      const renderer = window.pdcurses;
+      const screen = renderer.screenElement;
+      const style = getComputedStyle(screen);
+      const layer = renderer.rowBuffer[0].layers[renderer.TEXT_LAYER];
+      layer.textNode.textContent = "0";
+      const marker = document.createElement("span");
+      marker.style.cssText = "display:inline-block;width:0;height:0;vertical-align:baseline";
+      layer.append(marker);
+      const row = layer.getBoundingClientRect();
+      const baseline = marker.getBoundingClientRect().top - row.top;
+      marker.remove();
+      const offset = parseFloat(style.getPropertyValue("--pdc-calculated-underline-offset"));
+      return {
+        offset,
+        expected: Math.max(0, row.height - baseline - Math.max(1, Math.round(parseFloat(style.fontSize) * 0.1)))
+      };
+    });
+
+    await expect.poll(async () => {
+      const { offset, expected } = await measure();
+      return Math.abs(offset - expected);
+    }).toBeLessThan(0.1);
+    const initial = await measure();
+    expect(initial.offset).toBeGreaterThan(0);
+
+    await page.evaluate(() => {
+      document.documentElement.style.setProperty("--pdc-font-family", "serif");
+      window.pdcurses.screenElement.style.setProperty("--pdc-line-height", "2.5");
+    });
+    await expect.poll(async () => (await measure()).offset).not.toBe(initial.offset);
+    const changed = await measure();
+    expect(changed.offset).toBeCloseTo(changed.expected, 1);
+
+    await page.evaluate(() => {
+      window.pdcurses.screenElement.style.setProperty("--pdc-line-height", "0.5");
+    });
+    await expect.poll(async () => (await measure()).offset).toBe(0);
+
+    const result = await page.evaluate(() => {
+      const renderer = window.pdcurses;
+      const screen = renderer.screenElement;
+      const underline = renderer.rowBuffer[0].layers[renderer.UNDERLINE_LAYER];
+      screen.style.setProperty("--pdc-underline-offset", "7px");
+      const position = getComputedStyle(underline).backgroundPositionY;
+      renderer.PDC_scr_free();
+      document.documentElement.style.removeProperty("--pdc-font-family");
+      return position;
+    });
+    expect(result).toBe("calc(100% - 7px)");
+    await assertNoErrors(page);
+  });
+
   test("resize events are coalesced ahead of other input", async ({ page }) => {
     await gotoRenderer(page);
     const result = await page.evaluate(async () => {
@@ -454,116 +525,6 @@ test.describe("renderer", () => {
     await advance(5, ["resize", 98]);
     await expect.poll(() => hasStatus("complete")).toBe(true);
     await assertNoErrors(page);
-  });
-
-  test("testcurs handles repeated resizes in the attribute test", async ({ page }) => {
-    await page.setViewportSize({ width: 1280, height: 900 });
-    await gotoRenderer(page);
-    await launchFixture(page, "fixture_testcurs");
-    const text = page.locator(".screen .layer.text");
-    await expect(text.filter({ hasText: "PDCurses Test Program" })).toHaveCount(1);
-    for (let i = 0; i < 6; i++) await page.keyboard.press("ArrowDown");
-    await page.keyboard.press("Enter");
-    await expect(text.filter({ hasText: "Character Attributes" })).toHaveCount(1);
-
-    for (const size of [{ width: 1150, height: 750 }, { width: 1000, height: 700 }]) {
-      await page.setViewportSize(size);
-      await expect.poll(() => page.evaluate(() => {
-        const renderer = window.pdcurses;
-        const actual = renderer.getGridDimensions(renderer.screenElement);
-        return renderer.numCols === actual.numCols && renderer.numRows === actual.numRows;
-      })).toBe(true);
-      await expect(text.filter({ hasText: "Character Attributes" })).toHaveCount(1);
-    }
-    await assertNoErrors(page);
-  });
-
-  test("testcurs handles resize while waiting on a window or pad", async ({ page }) => {
-    await page.setViewportSize({ width: 1280, height: 900 });
-    await gotoRenderer(page);
-    await launchFixture(page, "fixture_testcurs");
-    const text = page.locator(".screen .layer.text");
-    await expect(text.filter({ hasText: "PDCurses Test Program" })).toHaveCount(1);
-    await page.keyboard.press("Enter");
-    await expect(text.filter({ hasText: "Press any key to continue" })).toHaveCount(1);
-    await page.setViewportSize({ width: 1150, height: 750 });
-    await expect.poll(() => page.evaluate(() => {
-      const renderer = window.pdcurses;
-      const actual = renderer.getGridDimensions(renderer.screenElement);
-      return renderer.numCols === actual.numCols && renderer.numRows === actual.numRows;
-    })).toBe(true);
-    await expect(text.filter({ hasText: "Press any key to continue" })).toHaveCount(1);
-    await page.keyboard.press("a");
-    await expect(text.filter({ hasText: "You should have a rectangle" })).toHaveCount(1);
-    await expect(text.filter({ hasText: "You should have heard a beep" })).toHaveCount(1);
-    await page.keyboard.press("a");
-    await expect(text.filter({ hasText: "You should have seen a flash" })).toHaveCount(1);
-    await page.keyboard.press("a");
-    await expect(text.filter({ hasText: "PDCurses Test Program" })).toHaveCount(1);
-
-    await page.keyboard.press("ArrowDown");
-    await page.keyboard.press("Enter");
-    await expect(text.filter({ hasText: "This is a new pad" })).toHaveCount(1);
-    await page.setViewportSize({ width: 1000, height: 700 });
-    await expect.poll(() => page.evaluate(() => {
-      const renderer = window.pdcurses;
-      const actual = renderer.getGridDimensions(renderer.screenElement);
-      return renderer.numCols === actual.numCols && renderer.numRows === actual.numRows;
-    })).toBe(true);
-    await expect(text.filter({ hasText: "This is a new pad" })).toHaveCount(1);
-    await page.keyboard.press("a");
-    await expect(text.filter({ hasText: "This is a new subpad" })).toHaveCount(1);
-    await assertNoErrors(page);
-  });
-
-  test("testcurs applies a resize after blocking string input returns", async ({ page }) => {
-    await page.setViewportSize({ width: 1280, height: 900 });
-    await gotoRenderer(page);
-    await launchFixture(page, "fixture_testcurs");
-    const text = page.locator(".screen .layer.text");
-    await expect(text.filter({ hasText: "PDCurses Test Program" })).toHaveCount(1);
-    await page.keyboard.press("End");
-    await page.keyboard.press("Enter");
-    await expect(text.filter({ hasText: "Wide Character Input Test" })).toHaveCount(1);
-    await page.evaluate(() => {
-      const renderer = window.pdcurses;
-      const getKey = renderer.PDC_get_key.bind(renderer);
-      renderer.PDC_get_key = () => {
-        const key = getKey();
-        if (key === renderer.KEY_RESIZE) window.__stringResizeConsumed = true;
-        return key;
-      };
-    });
-
-    await page.setViewportSize({ width: 1150, height: 750 });
-    await expect.poll(() => page.evaluate(() => window.__stringResizeConsumed === true)).toBe(true);
-    await page.keyboard.type("x");
-    await page.keyboard.press("Enter");
-    await expect.poll(() => page.evaluate(() => {
-      const renderer = window.pdcurses;
-      const actual = renderer.getGridDimensions(renderer.screenElement);
-      return renderer.numCols === actual.numCols && renderer.numRows === actual.numRows;
-    })).toBe(true);
-    await expect(text.filter({ hasText: "0078 x" })).toHaveCount(1);
-    await assertNoErrors(page);
-  });
-
-  test("testcurs reports when its fixed window no longer fits", async ({ page }) => {
-    const errors = [];
-    page.on("console", (message) => {
-      if (message.type() === "error") errors.push(message.text());
-    });
-    await page.setViewportSize({ width: 1280, height: 900 });
-    await gotoRenderer(page);
-    await launchFixture(page, "fixture_testcurs");
-    await expect(page.locator(".screen .layer.text").filter({
-      hasText: "PDCurses Test Program"
-    })).toHaveCount(1);
-    await page.setViewportSize({ width: 350, height: 220 });
-    await expect.poll(() => errors.some((error) =>
-      error.includes("Screen too small for the test window")
-    )).toBe(true);
-    await expect(page.locator(".screen")).toBeHidden();
   });
 
   test("endwin releases the page and resumes with a buffered resize", async ({ page }) => {

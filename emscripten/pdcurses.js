@@ -22,7 +22,7 @@ export class PDCurses {
     this.PDC_KEY_MODIFIER_SHIFT = 1;
     this.PDC_KEY_MODIFIER_CONTROL = 2;
     this.PDC_KEY_MODIFIER_ALT = 4;
-    this.PDC_RESIZE_WAIT = 100;
+    this.PDC_RESIZE_WAIT = 25;
 
     this.KEY_MAP = Object.freeze({
       "Escape": 0x1b,
@@ -400,11 +400,10 @@ export class PDCurses {
     return flags;
   }
 
-  getCellDimensions(parent = document.body) {
+  getCellDimensions(parent = this.screenElement) {
     const span = document.createElement("span");
 
-    span.style.setProperty("position", "fixed");
-    span.style.color = "#00000000";
+    span.style.cssText = "position: fixed; color: transparent;";
     span.textContent = "0";
     parent.append(span);
 
@@ -464,6 +463,16 @@ export class PDCurses {
     if (this.mouseEnabled) {
       document.addEventListener("mouseup", this.mouseupHandler);
     }
+  }
+
+  initObservers() {
+    this.mutationObserver = new MutationObserver(() => this.updateUnderlineOffset());
+    for (let element = this.screenElement; element; element = element.parentElement) {
+      this.mutationObserver.observe(element, { attributes: true, attributeFilter: ["class", "style"] });
+    }
+
+    this.resizeObserver = new ResizeObserver(this.resizeHandler);
+    this.resizeObserver.observe(this.screenElement);
   }
 
   keydownHandler(event) {
@@ -558,7 +567,7 @@ export class PDCurses {
       this.inputBuffer.push(codePoint);
       this.notifyKeyWaiter();
     } else {
-      console.log(`Key "${key}" doesn't map to a valid PDCurses code point.`);
+      console.warn(`Key "${key}" doesn't map to a valid PDCurses code point.`);
     }
   }
 
@@ -760,11 +769,6 @@ export class PDCurses {
   }
 
   PDC_get_columns() {
-    if (!this.screenElement) {
-      console.error("PDC_get_columns(): screenElement doesn't exist. Call PDC_scr_open() to create screenElement.");
-      return;
-    }
-
     return this.numCols;
   }
 
@@ -787,11 +791,6 @@ export class PDCurses {
   }
 
   PDC_get_rows() {
-    if (!this.screenElement) {
-      console.error("PDC_get_rows(): screenElement doesn't exist. Call PDC_scr_open() to create screenElement.");
-      return;
-    }
-
     return this.numRows;
   }
 
@@ -825,7 +824,7 @@ export class PDCurses {
         this.dirtyRowsFront.add(row);
       }
       if (num === this.lineColor && this.cursorElement &&
-          this.cursorElement.col !== null && this.cursorElement.newCol === null) {
+        this.cursorElement.col !== null && this.cursorElement.newCol === null) {
         this.cursorElement.newCol = this.cursorElement.col;
         this.cursorElement.newRow = this.cursorElement.row;
       }
@@ -882,7 +881,7 @@ export class PDCurses {
     }
 
     console.log(`[C] PDC_resize_screen: ${this.numRows} rows × ${this.numCols} cols ` +
-      `(cell ${this.cellWidth} × ${this.cellHeight}`);
+      `(cell ${this.cellWidth} × ${this.cellHeight})`);
 
     return this.OK;
   }
@@ -911,7 +910,8 @@ export class PDCurses {
     this.PDC_scr_close();
     this.PDC_mouse_set(false);
     clearTimeout(this.resizeTimeoutId);
-    this.observer.disconnect();
+    this.mutationObserver.disconnect();
+    this.resizeObserver.disconnect();
     this.screenElement.remove();
     if (this.keyReadyHeap) {
       Atomics.store(this.keyReadyHeap, this.keyReadyIdx, 0);
@@ -984,18 +984,15 @@ export class PDCurses {
       throw error;
     }
 
+    this.updateUnderlineOffset();
     this.PDC_resize_screen();
     this.screenElement.append(this.cursorElement);
     this.PDC_gotoyx(0, 0);
     this.initEventHandlers();
-    this.observer = new ResizeObserver(this.resizeHandler);
-    this.observer.observe(this.screenElement);
+    this.initObservers();
     this.screenElement.style.visibility = "visible";
     this.screenElement.showModal();
     this.renderAnimationFrameId = requestAnimationFrame(this.render);
-
-    console.log(`[C] PDC_scr_open: ${this.numRows} rows × ${this.numCols} cols ` +
-      `(cell ${this.cellWidth} × ${this.cellHeight}`);
 
     Atomics.store(heap, flag >>> 2, 1);
     Atomics.notify(heap, flag >>> 2, 1);
@@ -1045,7 +1042,6 @@ export class PDCurses {
       const bold = (attrs & 2) !== 0;
       const italic = (attrs & 4) !== 0;
       const underline = (attrs & 8) !== 0;
-      const glyphWidth = this.getGlyphWidth(ch);
 
       row.back.bgStops[col] = bg;
       row.back.codePoints[col] = ch;
@@ -1062,7 +1058,7 @@ export class PDCurses {
         continue;
       }
 
-      if ((glyphWidth > 1) || italic) {
+      if ((this.getGlyphWidth(ch) !== 1) || italic) {
         row.back.cellsData[col] = (this.ACTIVE_MASK | (attrs << this.ATTR_SHIFT) | fg);
         row.back.blinkBoldStops[col] = this.TRANSPARENT;
         row.back.blinkTextStops[col] = this.TRANSPARENT;
@@ -1370,12 +1366,13 @@ export class PDCurses {
     this.mouseEnabled = false;
     this.mouseEventQueue = [];
     this.nextBlink = Date.now() + this.BLINK_INTERVAL;
-    this.numCols = null;
-    this.numRows = null;
-    this.observer = null;
+    this.numCols = 0;
+    this.numRows = 0;
+    this.mutationObserver = null;
     this.pressedButtons = 0;
     this.refCharWidth = null;
     this.renderAnimationFrameId = null;
+    this.resizeObserver = null;
     this.resizeTimeoutId = null;
     this.rowBuffer = [];
     this.screenElement = null;
@@ -1389,7 +1386,7 @@ export class PDCurses {
       const { numCols: newCols, numRows: newRows } = this.getGridDimensions(this.screenElement);
 
       if ((newCols !== this.numCols || newRows !== this.numRows) &&
-          this.inputBuffer[0] !== this.KEY_RESIZE) {
+        this.inputBuffer[0] !== this.KEY_RESIZE) {
         this.inputBuffer.unshift(this.KEY_RESIZE);
         this.notifyKeyWaiter();
       }
@@ -1416,6 +1413,28 @@ export class PDCurses {
     if (event.shiftKey) this.currentModifiers |= this.PDC_KEY_MODIFIER_SHIFT;
     if (event.ctrlKey) this.currentModifiers |= this.PDC_KEY_MODIFIER_CONTROL;
     if (event.altKey) this.currentModifiers |= this.PDC_KEY_MODIFIER_ALT;
+  }
+
+  updateUnderlineOffset() {
+    const baselineMarker = document.createElement("span");
+    baselineMarker.style.cssText = "display:inline-block;width:0;height:0;vertical-align:baseline";
+
+    const underlineProbe = document.createElement("div");
+    underlineProbe.style.cssText = "position: fixed; color: transparent";
+    underlineProbe.textContent = "0";
+    underlineProbe.append(baselineMarker);
+    this.screenElement.append(underlineProbe);
+
+    const probeRect = underlineProbe.getBoundingClientRect();
+    const markerRect = baselineMarker.getBoundingClientRect();
+    const baselineFromBottom = probeRect.bottom - markerRect.bottom;
+    underlineProbe.remove();
+
+    const fontSize = parseFloat(getComputedStyle(this.screenElement).fontSize || 16);
+    const offsetFromBaseline = Math.max(1, Math.round(fontSize * 0.1));
+    const offset = Math.max(0, baselineFromBottom - offsetFromBaseline);
+
+    this.screenElement.style.setProperty("--pdc-calculated-underline-offset", `${offset}px`);
   }
 
   wheelHandler(event) {

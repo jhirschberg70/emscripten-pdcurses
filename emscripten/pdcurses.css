@@ -30,7 +30,7 @@
     &.underline {
       background-image: linear-gradient(to right, var(--pdc-line-color, var(--pdc-fg-color)));
       background-size: 100% 1px;
-      background-position: left calc(100% - var(--pdc-underline-offset, 2.5px));
+      background-position: left calc(100% - var(--pdc-underline-offset, var(--pdc-calculated-underline-offset, 2.5px)));
       background-repeat: no-repeat;
     }
   }
@@ -50,7 +50,7 @@
     &.underline {
       background-image: linear-gradient(to right, var(--pdc-line-color, var(--pdc-fg-color)));
       background-size: 100% 1px;
-      background-position: left calc(100% - var(--pdc-underline-offset, 2.5px));
+      background-position: left calc(100% - var(--pdc-underline-offset, var(--pdc-calculated-underline-offset, 2.5px)));
       background-repeat: no-repeat;
     }
   }
@@ -91,7 +91,7 @@
 
     &.underline {
       background-image: var(--pdc-underline-gradients);
-      background-position: left calc(100% - var(--pdc-underline-offset, 2.5px));
+      background-position: left calc(100% - var(--pdc-underline-offset, var(--pdc-calculated-underline-offset, 2.5px)));
       background-repeat: no-repeat;
       background-size: 100% 1px
     }

@@ -13,8 +13,7 @@ const fixtures = [
   { name: "fixture_newterm", script: "fixture_newterm.js" },
   { name: "fixture_tracedump", script: "fixture_tracedump.js" },
   { name: "fixture_unicode", script: "fixture_unicode.js" },
-  { name: "fixture_getstr", script: "fixture_getstr.js" },
-  { name: "fixture_testcurs", script: "fixture_testcurs.js" }
+  { name: "fixture_getstr", script: "fixture_getstr.js" }
 ];
 
 function createTestState() {
