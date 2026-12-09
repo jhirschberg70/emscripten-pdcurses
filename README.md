@@ -119,7 +119,7 @@ target_link_options(app PRIVATE
 )
 ```
 
-Configure this consumer project with the Emscripten toolchain (for example,
+Configure the project with the Emscripten toolchain (for example,
 `emcmake cmake -S . -B build -G Ninja`), then build it with
 `cmake --build build`. The `pdcurses` target does **not** set the
 application-specific Emscripten options shown above. This build-tree
@@ -188,11 +188,16 @@ Chromium, Firefox and WebKit and launch `emrun` automatically.
 - [Compatibility and migration](docs/COMPATIBILITY.md)
 - [User's guide](docs/USERS.md)
 - [Curses API manual](docs/MANUAL.md)
-- [Implementation guide](docs/IMPLEMENT.md)
 - [Demo programs and distribution status](demos/README.md)
 - [Browser test details](tests/browser/README.md)
 
-EPDCurses is public domain, with the exception of some demo files, which have separate licenses; see their [distribution status](demos/README.md). This software is provided AS IS, without warranty.
+Emscripten PDCurses is derived from [PDCurses](https://pdcurses.org/). The core
+package, original ports, and new contributions in this repository are released
+into the public domain under [The Unlicense](LICENSE).
+
+Some files in the demos directory have separate licenses; see their
+[distribution status](demos/README.md). This software is provided AS IS with NO
+WARRANTY whatsoever.
 
 [Emscripten]: https://emscripten.org/
 [emsdk-install]: https://emscripten.org/docs/getting_started/downloads.html

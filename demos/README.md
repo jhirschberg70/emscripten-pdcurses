@@ -1,10 +1,10 @@
-EPDCurses Demos
+Emscripten PDCurses Demos
 ==============
 
-This directory contains demonstration programs to show and test the
-capabilities of Curses libraries. Some of them predate PDCurses,
-PCcurses or even pcurses/ncurses. They demonstrate the browser build of
-EPDCurses; individual programs may have implementation-specific behavior.
+This directory contains demonstration programs to show and test the capabilities
+of Curses libraries. Some of them predate PDCurses, PCcurses or even
+pcurses/ncurses. They demonstrate the browser build of Emscripten PDCurses;
+individual programs may have implementation-specific behavior.
 
 
 Building
