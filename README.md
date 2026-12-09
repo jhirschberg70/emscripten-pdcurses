@@ -35,7 +35,7 @@ cmake --build --preset library
 ```
 
 The archive is `build/library/libpdcursesw.a`; the generated
-`build/library/pdcurses-library.js` and `emscripten/pdcurses.css` are
+`build/library/libpdcurses.js` and `emscripten/pdcurses.css` are
 also needed by applications.
 
 Each visible configure preset has a build preset with the same name:
@@ -87,7 +87,7 @@ is not thread-safe. The following example runs `main()` on a pthread:
 emcc -pthread -I/path/to/epdcurses/include/pdcurses -c app.c -o app.o
 emcc app.o /path/to/epdcurses/lib/pdcurses/libpdcursesw.a \
   -pthread -sPROXY_TO_PTHREAD -sMODULARIZE -sEXPORT_NAME=createApp \
-  --js-library /path/to/epdcurses/lib/pdcurses/pdcurses-library.js \
+  --js-library /path/to/epdcurses/lib/pdcurses/libpdcurses.js \
   -o app.js
 ```
 
@@ -98,7 +98,7 @@ a single terminal.
 
 If you include EPDCurses in another CMake project with `add_subdirectory`,
 linking the build-tree target supplies its include directory, `-pthread`
-compile/link options, and generated `pdcurses-library.js` linker option.
+compile/link options, and generated `libpdcurses.js` linker option.
 For example:
 
 ```cmake
@@ -149,7 +149,7 @@ was installed:
 `emcmake cmake -S . -B build -G Ninja
 -DEPDCurses_DIR=/path/to/epdcurses/lib/cmake/EPDCurses`. Linking
 `EPDCurses::pdcurses` adds the installed headers, pthread compile/link
-options, and installed `pdcurses-library.js` linker option. The app still
+options, and installed `libpdcurses.js` linker option. The app still
 loads `pdcurses.css` in its page and supplies its own application-specific
 Emscripten link options.
 

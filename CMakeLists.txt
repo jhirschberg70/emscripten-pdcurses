@@ -16,7 +16,7 @@ include(CMakePackageConfigHelpers)
 set(EPDCURSES_INSTALL_CMAKEDIR "${CMAKE_INSTALL_LIBDIR}/pdcurses/cmake/EPDCurses")
 
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
-set(pdcurses_js_library "${CMAKE_CURRENT_BINARY_DIR}/pdcurses-library.js")
+set(pdcurses_js_library "${CMAKE_CURRENT_BINARY_DIR}/libpdcurses.js")
 add_custom_command(
     OUTPUT "${pdcurses_js_library}"
     COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/emscripten/generate-js-library.py"
@@ -57,11 +57,11 @@ target_compile_definitions(pdcurses PRIVATE $<$<CONFIG:Debug>:PDCDEBUG>)
 target_link_options(pdcurses INTERFACE
     -pthread
     "$<BUILD_INTERFACE:SHELL:--js-library \"${pdcurses_js_library}\">"
-    "$<INSTALL_INTERFACE:SHELL:--js-library \"$<INSTALL_PREFIX>/${CMAKE_INSTALL_LIBDIR}/pdcurses/pdcurses-library.js\">"
+    "$<INSTALL_INTERFACE:SHELL:--js-library \"$<INSTALL_PREFIX>/${CMAKE_INSTALL_LIBDIR}/pdcurses/libpdcurses.js\">"
 )
 set_property(TARGET pdcurses APPEND PROPERTY INTERFACE_LINK_DEPENDS
     "$<BUILD_INTERFACE:${pdcurses_js_library}>"
-    "$<INSTALL_INTERFACE:$<INSTALL_PREFIX>/${CMAKE_INSTALL_LIBDIR}/pdcurses/pdcurses-library.js>"
+    "$<INSTALL_INTERFACE:$<INSTALL_PREFIX>/${CMAKE_INSTALL_LIBDIR}/pdcurses/libpdcurses.js>"
 )
 
 install(TARGETS pdcurses EXPORT EPDCursesTargets
