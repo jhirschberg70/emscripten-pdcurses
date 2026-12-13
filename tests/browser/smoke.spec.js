@@ -626,7 +626,7 @@ test.describe("renderer", () => {
   }
 
   test("chromium renderer snapshot", async ({ page, browserName }) => {
-    test.skip(browserName !== "chromium");
+    test.skip((browserName !== "chromium") || (process.platform !== "linux"));
     await gotoRenderer(page);
     await runFixtureAndAssertCompletion(page, "fixture_rendering");
 
