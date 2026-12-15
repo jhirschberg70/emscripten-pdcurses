@@ -691,8 +691,8 @@ export class PDCurses {
 
   notifyKeyWaiter() {
     if (this.keyReadyHeap) {
-      Atomics.store(this.keyReadyHeap, this.keyReadyIdx, 1);
-      Atomics.notify(this.keyReadyHeap, this.keyReadyIdx, 1);
+      Atomics.store(this.keyReadyHeap, this.keyReady, 1);
+      Atomics.notify(this.keyReadyHeap, this.keyReady, 1);
     }
   }
 
@@ -764,7 +764,7 @@ export class PDCurses {
     this.inputBuffer.length = 0;
     this.mouseEventQueue.length = 0;
     if (this.keyReadyHeap) {
-      Atomics.store(this.keyReadyHeap, this.keyReadyIdx, 0);
+      Atomics.store(this.keyReadyHeap, this.keyReady, 0);
     }
   }
 
@@ -776,7 +776,7 @@ export class PDCurses {
     const key = this.inputBuffer.shift();
 
     if (!this.inputBuffer.length && this.keyReadyHeap) {
-      Atomics.store(this.keyReadyHeap, this.keyReadyIdx, 0);
+      Atomics.store(this.keyReadyHeap, this.keyReady, 0);
     }
 
     return key;
@@ -794,7 +794,7 @@ export class PDCurses {
     return this.numRows;
   }
 
-  async PDC_getclipboard_async(heap, flag, onRead) {
+  async PDC_getclipboard_async(heap, status, onRead) {
     let result = 1; // PDC_CLIP_ACCESS_ERROR
     try {
       if (navigator.clipboard?.readText) {
@@ -804,8 +804,8 @@ export class PDCurses {
     } catch {
       result = 1; // PDC_CLIP_ACCESS_ERROR
     } finally {
-      Atomics.store(heap, flag >>> 2, result + 1);
-      Atomics.notify(heap, flag >>> 2);
+      Atomics.store(heap, status >>> 2, result + 1);
+      Atomics.notify(heap, status >>> 2);
     }
   }
 
@@ -914,13 +914,13 @@ export class PDCurses {
     this.resizeObserver.disconnect();
     this.screenElement.remove();
     if (this.keyReadyHeap) {
-      Atomics.store(this.keyReadyHeap, this.keyReadyIdx, 0);
+      Atomics.store(this.keyReadyHeap, this.keyReady, 0);
     }
 
     this.reset();
   }
 
-  async PDC_scr_open_async(heap, flag, pageSync) {
+  async PDC_scr_open_async(heap, screenReady, pageSync) {
     this.screenElement = document.createElement("dialog");
     this.screenElement.className = "screen";
     this.screenElement.id = this.SCREEN_ID;
@@ -994,8 +994,8 @@ export class PDCurses {
     this.screenElement.showModal();
     this.renderAnimationFrameId = requestAnimationFrame(this.render);
 
-    Atomics.store(heap, flag >>> 2, 1);
-    Atomics.notify(heap, flag >>> 2, 1);
+    Atomics.store(heap, screenReady >>> 2, 1);
+    Atomics.notify(heap, screenReady >>> 2, 1);
 
     return this.OK;
   }
@@ -1009,7 +1009,7 @@ export class PDCurses {
     this.screenElement.style.setProperty("tab-size", tabsize);
   }
 
-  async PDC_setclipboard_async(bytes, heap, flag) {
+  async PDC_setclipboard_async(bytes, heap, status) {
     let result = 1; // PDC_CLIP_ACCESS_ERROR
     try {
       const text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
@@ -1020,8 +1020,8 @@ export class PDCurses {
     } catch {
       result = 1; // PDC_CLIP_ACCESS_ERROR
     } finally {
-      Atomics.store(heap, flag >>> 2, result + 1);
-      Atomics.notify(heap, flag >>> 2);
+      Atomics.store(heap, status >>> 2, result + 1);
+      Atomics.notify(heap, status >>> 2);
     }
   }
 
@@ -1351,7 +1351,7 @@ export class PDCurses {
     this.isSelecting = false;
     this.keyboardBinaryMode = false;
     this.keyReadyHeap = null;
-    this.keyReadyIdx = 0;
+    this.keyReady = 0;
     this.lastClickTime = 0;
     this.lastClickCol = -1;
     this.lastClickRow = -1;
@@ -1403,9 +1403,9 @@ export class PDCurses {
     this.cursorElement.style.setProperty("animation-name", "blink-cursor");
   }
 
-  set_key_notify(heap32, ptr) {
-    this.keyReadyHeap = heap32;
-    this.keyReadyIdx = ptr >>> 2;
+  set_key_notify(heap, keyReady) {
+    this.keyReadyHeap = heap;
+    this.keyReady = keyReady >>> 2;
   }
 
   updateModifierState(event) {

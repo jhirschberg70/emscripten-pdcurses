@@ -1,7 +1,7 @@
 #include "pdcemscripten.h"
 #include <emscripten/threading.h>
 
-static _Atomic uint32_t fontsReady = 0;
+static _Atomic uint32_t screenReady = 0;
 
 PDC_EMSCRIPTEN_COLOR pdc_color[PDC_MAXCOL];
 
@@ -131,10 +131,10 @@ int PDC_scr_open(void)
     _initialize_colors();
     PDC_kbd_init();
 
-    fontsReady = 0;
-    pdc_js_scr_open((uint32_t *)&fontsReady);
+    screenReady = 0;
+    pdc_js_scr_open((uint32_t *)&screenReady);
 
-    emscripten_atomic_wait_u32((void *)&fontsReady, 0, ATOMICS_WAIT_DURATION_INFINITE);
+    emscripten_atomic_wait_u32((void *)&screenReady, 0, ATOMICS_WAIT_DURATION_INFINITE);
 
-    return fontsReady == 1 ? OK : ERR;
+    return screenReady == 1 ? OK : ERR;
 }
