@@ -16,17 +16,17 @@ include(CMakePackageConfigHelpers)
 set(EPDCURSES_INSTALL_CMAKEDIR "${CMAKE_INSTALL_LIBDIR}/pdcurses/cmake/EPDCurses")
 
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
-set(pdcurses_js_library "${CMAKE_CURRENT_BINARY_DIR}/libpdcurses.js")
+set(libpdcurses_js "${CMAKE_CURRENT_BINARY_DIR}/libpdcurses.js")
 add_custom_command(
-    OUTPUT "${pdcurses_js_library}"
-    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/emscripten/generate-js-library.py"
+    OUTPUT "${libpdcurses_js}"
+    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/emscripten/generate-libpdcurses.js.py"
         "${CMAKE_CURRENT_SOURCE_DIR}/emscripten/pdcurses.js"
-        "${CMAKE_CURRENT_SOURCE_DIR}/emscripten/pdcurses-library.template"
-        "${pdcurses_js_library}"
-    DEPENDS emscripten/generate-js-library.py emscripten/pdcurses.js emscripten/pdcurses-library.template
+        "${CMAKE_CURRENT_SOURCE_DIR}/emscripten/libpdcurses.js.template"
+        "${libpdcurses_js}"
+    DEPENDS emscripten/generate-libpdcurses.js.py emscripten/pdcurses.js emscripten/libpdcurses.js.template
     VERBATIM
 )
-add_custom_target(pdcurses_js_library DEPENDS "${pdcurses_js_library}")
+add_custom_target(libpdcurses_js DEPENDS "${libpdcurses_js}")
 
 set(pdcurses_core
     addch addchstr addstr attr beep bkgd border clear color delch deleteln
@@ -46,7 +46,7 @@ endforeach()
 
 add_library(pdcurses STATIC ${pdcurses_sources})
 add_library(EPDCurses::pdcurses ALIAS pdcurses)
-add_dependencies(pdcurses pdcurses_js_library)
+add_dependencies(pdcurses libpdcurses_js)
 set_target_properties(pdcurses PROPERTIES OUTPUT_NAME pdcursesw DEBUG_POSTFIX _g)
 target_include_directories(pdcurses PUBLIC
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
@@ -56,11 +56,11 @@ target_compile_options(pdcurses PUBLIC -pthread PRIVATE -Wall $<$<CONFIG:Debug>:
 target_compile_definitions(pdcurses PRIVATE $<$<CONFIG:Debug>:PDCDEBUG>)
 target_link_options(pdcurses INTERFACE
     -pthread
-    "$<BUILD_INTERFACE:SHELL:--js-library \"${pdcurses_js_library}\">"
+    "$<BUILD_INTERFACE:SHELL:--js-library \"${libpdcurses_js}\">"
     "$<INSTALL_INTERFACE:SHELL:--js-library \"$<INSTALL_PREFIX>/${CMAKE_INSTALL_LIBDIR}/pdcurses/libpdcurses.js\">"
 )
 set_property(TARGET pdcurses APPEND PROPERTY INTERFACE_LINK_DEPENDS
-    "$<BUILD_INTERFACE:${pdcurses_js_library}>"
+    "$<BUILD_INTERFACE:${libpdcurses_js}>"
     "$<INSTALL_INTERFACE:$<INSTALL_PREFIX>/${CMAKE_INSTALL_LIBDIR}/pdcurses/libpdcurses.js>"
 )
 
@@ -69,7 +69,7 @@ install(TARGETS pdcurses EXPORT EPDCursesTargets
 )
 install(FILES curses.h curspriv.h panel.h emscripten/pdcemscripten.h
     DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/pdcurses")
-install(FILES "${pdcurses_js_library}" emscripten/pdcurses.css
+install(FILES "${libpdcurses_js}" emscripten/pdcurses.css
     DESTINATION "${CMAKE_INSTALL_LIBDIR}/pdcurses")
 
 configure_package_config_file(
