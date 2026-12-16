@@ -184,6 +184,81 @@ test.describe("renderer", () => {
     await expect(page.locator(".screen")).toHaveCount(0);
   });
 
+  test("a new application frees the previous application's screen", async ({ page }) => {
+    await page.route("**/test-shell.js", (route) => route.fulfill({
+      contentType: "application/javascript",
+      body: "export function startTestShell() {}"
+    }));
+    await page.goto("/emscripten/test.html?pdcurses-test=1");
+    await page.evaluate(() => {
+      window.__renderers = [];
+      window.__PDCursesTestInternal = {
+        attachRenderer: (renderer) => window.__renderers.push(renderer)
+      };
+    });
+    await page.addScriptTag({ url: "/emscripten/fixture_rendering.js" });
+    await page.evaluate(() => {
+      window.Module({ onExit: () => { window.__firstExited = true; } });
+    });
+
+    await expect.poll(() => page.evaluate(() => window.__firstExited)).toBe(true);
+    await page.evaluate(() => {
+      window.__previousScreen = window.__renderers[0].screenElement;
+    });
+    await expect(page.locator("#pdc-screen")).toHaveCount(1);
+
+    await page.addScriptTag({ url: "/emscripten/fixture_keyboard.js" });
+    await page.evaluate(() => window.Module());
+    await expect.poll(() => page.evaluate(() =>
+      window.__renderers.length === 2 && window.__renderers[1].screenElement?.open
+    )).toBe(true);
+    await expect(page.locator("#pdc-screen")).toHaveCount(1);
+    expect(await page.evaluate(() => ({
+      previousConnected: window.__previousScreen.isConnected,
+      previousRendererScreen: window.__renderers[0].screenElement,
+      previousMutationObserver: window.__renderers[0].mutationObserver,
+      previousResizeObserver: window.__renderers[0].resizeObserver
+    }))).toEqual({
+      previousConnected: false,
+      previousRendererScreen: null,
+      previousMutationObserver: null,
+      previousResizeObserver: null
+    });
+  });
+
+  test("a conflicting screen ID fails without removing the page element", async ({ page }) => {
+    const errors = [];
+    page.on("console", (message) => {
+      if (message.type() === "error") errors.push(message.text());
+    });
+    await page.route("**/test-shell.js", (route) => route.fulfill({
+      contentType: "application/javascript",
+      body: "export function startTestShell() {}"
+    }));
+    await page.goto("/emscripten/test.html?pdcurses-test=1");
+    await page.addScriptTag({
+      url: `/emscripten/${process.env.PDCURSES_STANDALONE_FIXTURE || "fixture_rendering"}.js`
+    });
+    await page.evaluate(() => {
+      window.__conflictingScreen = document.createElement("div");
+      window.__conflictingScreen.id = "pdc-screen";
+      document.body.append(window.__conflictingScreen);
+      window.__stderr = [];
+      window.Module({ printErr: (message) => window.__stderr.push(message) });
+    });
+
+    await expect.poll(() => page.evaluate(() => window.__stderr.join("\n")))
+      .toContain("initscr(): Unable to create SP");
+    await expect.poll(() =>
+      errors.some((message) => message.includes("PDCurses screen initialization failed"))
+    ).toBe(true);
+    expect(await page.evaluate(() =>
+      document.getElementById("pdc-screen") === window.__conflictingScreen
+    )).toBe(true);
+    await expect(page.locator("#pdc-screen")).toHaveCount(1);
+    await expect(page.locator("dialog.screen")).toHaveCount(0);
+  });
+
   test("uninstrumented test shell launches a linked fixture without a global renderer", async ({ page }) => {
     await page.addInitScript(() => {
       window.__standaloneEvents = [];

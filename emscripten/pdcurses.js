@@ -102,11 +102,12 @@ export class PDCurses {
     this.TEXT_LAYER = 3;
     this.UNDERLINE_LAYER = 1;
 
-    this.CURSOR_ID = "cursor";
+    this.CURSOR_ID = "pdc-cursor";
+    this.ERR = -1;
     this.FONT_TIMEOUT = 3000;
     this.MAX_STOPS_PER_GRADIENT = 61;
     this.OK = 0;
-    this.SCREEN_ID = "screen";
+    this.SCREEN_ID = "pdc-screen";
     this.SIZEOF_CELL = 4;
     this.SPACE = 0x20;
     this.TRANSPARENT = -1;
@@ -921,11 +922,24 @@ export class PDCurses {
   }
 
   async PDC_scr_open_async(heap, screenReady, pageSync) {
+    // If the a previous app didn't exit cleanly, clean up old instance
+    // and screen element
+    const existingScreenElement = document.getElementById(this.SCREEN_ID);
+    if (existingScreenElement) {
+      if (typeof existingScreenElement?.["PDC_scr_free"] === "function") {
+        existingScreenElement["PDC_scr_free"]();
+        existingScreenElement.remove();
+      } else {
+        throw new Error(`An element with id ${this.SCREEN_ID} exists`);
+      }
+    }
     this.screenElement = document.createElement("dialog");
     this.screenElement.className = "screen";
     this.screenElement.id = this.SCREEN_ID;
     this.screenElement.ariaLabel = "terminal";
     this.screenElement.style.visibility = "hidden";
+    this.screenElement["PDC_scr_free"] = () => this.PDC_scr_free();
+    this.screenElement.instance = this;
     document.body.append(this.screenElement);
 
     let fontLoadingTimeoutId;
@@ -996,8 +1010,6 @@ export class PDCurses {
 
     Atomics.store(heap, screenReady >>> 2, 1);
     Atomics.notify(heap, screenReady >>> 2, 1);
-
-    return this.OK;
   }
 
   PDC_set_keyboard_binary(mode) {
