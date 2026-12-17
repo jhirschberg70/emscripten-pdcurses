@@ -36,11 +36,11 @@ As with PDCurses generally, resize any application-created windows yourself.
 ## Keyboard input modes and shortcuts
 
 Keyboard input comes from browser `KeyboardEvent` events, not a terminal or
-console driver. The renderer maps common keys (including arrows, navigation
-Unmapped keys are dropped, and the browser or operating system may reserve some
+console driver. The renderer maps common keys (including arrows, navigation,
 keys, function keys, and selected modifier combinations) to PDCurses key codes.
-combinations. Enable `keypad(win, TRUE)` to receive mapped special-key codes
-from `wgetch()`.
+Unmapped keys are dropped, and the browser or operating system may reserve some
+keys and modifier combinations. Enable `keypad(win, TRUE)` to receive mapped
+special-key codes from `wgetch()`.
 
 The effect of [`raw()`](../pdcurses/inopts.c) on browser shortcuts differs from
 ordinary cbreak or cooked input:
