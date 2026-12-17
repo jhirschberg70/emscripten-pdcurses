@@ -41,7 +41,7 @@ int main(int argc, char *argv[]) {
     move(5, 5); 
     wait_safe(input_win); // Cursor sits on "A". Press a key; "A" remains!
 
-    // 3. Move cursor away to (5,6) and print italicized "W"
+    // 3. Move cursor to (5,6) and print italicized "W"
     attron(A_ITALIC);
     mvaddwstr(5, 6, L"W"); 
     attroff(A_ITALIC);
@@ -51,7 +51,7 @@ int main(int argc, char *argv[]) {
     move(5, 6); 
     wait_safe(input_win); // Cursor sits on "W", "A" remains perfectly intact
 
-    // 5. Move the cursor away to (5,7) and print bold "B"
+    // 5. Move the cursor to (5,7) and print bold "B"
     init_pair(1, COLOR_RED, COLOR_BLACK);
     attrset(COLOR_PAIR(1) | A_BOLD);
     mvaddwstr(5, 7, L"B");
@@ -62,7 +62,7 @@ int main(int argc, char *argv[]) {
     move(5, 7);
     wait_safe(input_win); // Cursor sits on "B", "A" and "W" remain perfectly intact
 
-    // 7. Move the cursor away to (5,8) and print underlined "U"
+    // 7. Move the cursor to (5,8) and print underlined "U"
     attron(A_UNDERLINE);
     mvaddwstr(5, 8, L"U");
     attroff(A_UNDERLINE);
@@ -72,7 +72,7 @@ int main(int argc, char *argv[]) {
     move(5, 8);
     wait_safe(input_win); // Cursor sits on "U", "A", "W", and "B" remain perfectly intact
 
-    // 9. Move the cursor away to (5,9) and print a bold, italicized, underlined "X"
+    // 9. Move the cursor to (5,9) and print a bold, italicized, underlined "X"
     attron(A_BOLD | A_ITALIC | A_UNDERLINE);
     mvaddwstr(5, 9, L"X");
     attroff(A_BOLD | A_ITALIC | A_UNDERLINE);
@@ -82,7 +82,7 @@ int main(int argc, char *argv[]) {
     move(5, 9);
     wait_safe(input_win); // Cursor sits on "X", all previous characters remain perfectly intact
 
-    // 11. Move the cursor away to (5,10) and print an ambiguous width Unicode character (skier emoji)
+    // 11. Move the cursor to (5,10) and print an ambiguous width Unicode character (skier emoji)
     mvaddwstr(5, 10, L"⛷");
     wait_safe(input_win); // Ambiguous width character renders next to "X"
 
@@ -90,7 +90,7 @@ int main(int argc, char *argv[]) {
     move(5, 10);
     wait_safe(input_win); // Cursor highlights all of ambiguous width character, all previous characters remain perfectly intact
 
-    // 13. Move the cursor away to (5,11) and print a wide Unicode character
+    // 13. Move the cursor to (5,11) and print a wide Unicode character
     attrset(COLOR_PAIR(1));
     mvaddwstr(5, 11, L"寬");
     attrset(COLOR_PAIR(0));
@@ -100,14 +100,14 @@ int main(int argc, char *argv[]) {
     move(5, 11);
     wait_safe(input_win); // Cursor sits on the wide character, all previous characters remain perfectly intact
 
-    // 15. Print standard "A" at (5,5)
+    // 15. Print standard "A" at (6,5)
     mvaddwstr(6, 5, L"A");
 
     // 16. Move cursor directly over the "A" to inspect it
     move(6, 5); 
     wait_safe(input_win); // Cursor sits on "A". Press a key; "A" remains!
 
-    // 17. Move cursor away to (5,6) and print italicized "W"
+    // 17. Move cursor to (6,6) and print italicized "W"
     attron(A_ITALIC);
     mvaddwstr(6, 6, L"W"); 
     attroff(A_ITALIC);
@@ -116,7 +116,7 @@ int main(int argc, char *argv[]) {
     move(6, 6); 
     wait_safe(input_win); // Cursor sits on "W", "A" remains perfectly intact
 
-    // 19. Move the cursor away to (5,7) and print bold "B"
+    // 19. Move the cursor to (6,7) and print bold "B"
     attrset(COLOR_PAIR(1) | A_BOLD);
     mvaddwstr(6, 7, L"B");
     attrset(COLOR_PAIR(0));
@@ -125,7 +125,7 @@ int main(int argc, char *argv[]) {
     move(6, 7);
     wait_safe(input_win); // Cursor sits on "B", "A" and "W" remain perfectly intact
 
-    // 21. Move the cursor away to (5,8) and print underlined "U"
+    // 21. Move the cursor to (6,8) and print underlined "U"
     attron(A_UNDERLINE);
     mvaddwstr(6, 8, L"U");
     attroff(A_UNDERLINE);
@@ -134,7 +134,7 @@ int main(int argc, char *argv[]) {
     move(6, 8);
     wait_safe(input_win); // Cursor sits on "U", "A", "W", and "B" remain perfectly intact
 
-    // 23. Move the cursor away to (5,9) and print a bold, italicized, underlined "X"
+    // 23. Move the cursor to (6,9) and print a bold, italicized, underlined "X"
     attron(A_BOLD | A_ITALIC | A_UNDERLINE);
     mvaddwstr(6, 9, L"X");
     attroff(A_BOLD | A_ITALIC | A_UNDERLINE);
@@ -143,14 +143,14 @@ int main(int argc, char *argv[]) {
     move(6, 9);
     wait_safe(input_win); // Cursor sits on "X", all previous characters remain perfectly intact
 
-    // 25. Move the cursor away to (5,10) and print an ambiguous width Unicode character (skier emoji)
+    // 25. Move the cursor to (6,10) and print an ambiguous width Unicode character (skier emoji)
     mvaddwstr(6, 10, L"⛷");
 
     // 26. Move cursor directly over the ambiguous width character
     move(6, 10);
     wait_safe(input_win); // Cursor highlights all of ambiguous width character, all previous characters remain perfectly intact
 
-    // 27. Move the cursor away to (5,11) and print a wide Unicode character
+    // 27. Move the cursor to (6,11) and print a wide Unicode character
     attrset(COLOR_PAIR(1));
     mvaddwstr(6, 11, L"寬");
     attrset(COLOR_PAIR(0));
@@ -167,16 +167,17 @@ int main(int argc, char *argv[]) {
     insch(L'Z'); // Insert 'Z' at (6,11), shifting the wide character to the right
     wait_safe(input_win);
     
-    // 30. Move the cursor away to (6,10) and print an ambiguous width character
+    // 30. Move the cursor to (6,10) and print an ambiguous width character
     //    (skier emoji). The Z inserted previously should remain on top of the skier
     mvaddwstr(6, 10, L"⛷");
     wait_safe(input_win);
 
-    // 31. Move the cursor away to (7,5) and print an italic W followed by a
-    //     blinking ' at (7, 6). The W will overlap into cell 7, 6, but the
-    //     blinking ' will not be drawn over the top of the W that overlaps into
-    //     its cell. The blinking SHOULDN'T cause the part of the W that
-    //     overlaps into cell 7, 6 to be hidden.
+    // 31. Move the cursor to (7,5) and print an italic W followed by a blinking
+    //     ' at (7, 6). The W should overhang into cell 7, 6 because it's
+    //     italicized (font-dependent), but the blinking ' will not be drawn
+    //     over the top of the W that overhangs into cell 7, 6. The blinking
+    //     SHOULDN'T cause the part of the W that overhangs into cell 7, 6 to be
+    //     hidden.
     attron(A_ITALIC);
     mvaddwstr(7, 5, L"W");
     attroff(A_ITALIC);
