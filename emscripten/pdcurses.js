@@ -151,24 +151,28 @@ export class PDCurses {
     this.currentModifiers = 0;
   }
 
+  // Build CSS gradients for the row, combining adjacent columns with the same
+  // color. Chromium mishandles gradients with too many stops
+  // (https://issues.chromium.org/issues/443106929), so split them into bounded
+  // chunks and use transparent stops to keep each chunk aligned.
   buildGradients(stops, overrideColor = this.TRANSPARENT) {
     let gradients = [];
 
-    for (let i = 0; i < stops.length; i += this.MAX_STOPS_PER_GRADIENT) {
+    for (let chunkStart = 0; chunkStart < stops.length; chunkStart += this.MAX_STOPS_PER_GRADIENT) {
       let chunkStops = "";
-      let chunkEnd = Math.min(i + this.MAX_STOPS_PER_GRADIENT, stops.length);
+      let chunkEnd = Math.min(chunkStart + this.MAX_STOPS_PER_GRADIENT, stops.length);
 
-      if (i > 0) {
-        chunkStops += `#0000 0 ${i}ch,`;
+      if (chunkStart > 0) {
+        chunkStops += `#0000 0 ${chunkStart}ch,`;
       }
 
-      for (let j = i; j < chunkEnd; j++) {
-        if (j === chunkEnd - 1 || stops[j] !== stops[j + 1]) {
-          const color = stops[j];
+      for (let col = chunkStart; col < chunkEnd; col++) {
+        if (col === chunkEnd - 1 || stops[col] !== stops[col + 1]) {
+          const color = stops[col];
           const hex = color !== this.TRANSPARENT
             ? this.colorMap[overrideColor !== this.TRANSPARENT ? overrideColor : color]
             : "#0000";
-          const suffix = this.stopSuffixes[j];
+          const suffix = this.stopSuffixes[col];
           chunkStops += `${hex}${suffix},`;
         }
       }
