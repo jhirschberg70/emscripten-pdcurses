@@ -105,7 +105,7 @@ async function dispatchKeyboardEvent(page, eventInit) {
 
 async function runKeyboardFixtureAndAssertResult(page, eventInit, expectedDetail) {
   const eventCursor = await launchFixture(page, "fixture_keyboard");
-  await expect(page.locator(".screen").first()).toBeVisible();
+  await expect(page.locator("#pdc-screen").first()).toBeVisible();
   await expect.poll(() => page.evaluate((since) => {
     const events = window.__PDCursesTest.getEvents(since);
     return events.some((event) => event.type === "ready" && event.ready === true);
@@ -149,7 +149,7 @@ test.describe("renderer", () => {
     await expect.poll(() => page.evaluate(() =>
       window.__standaloneEvents.some((event) => event.detail === "fixture_rendering:complete")
     )).toBe(true);
-    await expect(page.locator(".screen .layer.text").first()).toContainText("fixture_rendering");
+    await expect(page.locator("#pdc-screen .layer.text").first()).toContainText("fixture_rendering");
     expect(await page.evaluate(() => ({
       pageSyncCalled: window.__pageSyncCalled,
       globalRenderer: "pdcurses" in window
@@ -181,7 +181,7 @@ test.describe("renderer", () => {
     await expect.poll(() => page.evaluate(() => window.__stderr.join("\n")))
       .toContain("initscr(): Unable to create SP");
     expect(errors.some((message) => message.includes("PDCurses screen initialization failed"))).toBe(true);
-    await expect(page.locator(".screen")).toHaveCount(0);
+    await expect(page.locator("#pdc-screen")).toHaveCount(0);
   });
 
   test("a new application frees the previous application's screen", async ({ page }) => {
@@ -256,7 +256,7 @@ test.describe("renderer", () => {
       document.getElementById("pdc-screen") === window.__conflictingScreen
     )).toBe(true);
     await expect(page.locator("#pdc-screen")).toHaveCount(1);
-    await expect(page.locator("dialog.screen")).toHaveCount(0);
+    await expect(page.locator("dialog#pdc-screen")).toHaveCount(0);
   });
 
   test("uninstrumented test shell launches a linked fixture without a global renderer", async ({ page }) => {
@@ -611,7 +611,7 @@ test.describe("renderer", () => {
       ), { since: eventCursor, detail });
 
     await expect.poll(() => hasStatus("suspended")).toBe(true);
-    await expect(page.locator(".screen")).toBeHidden();
+    await expect(page.locator("#pdc-screen")).toBeHidden();
     await page.evaluate(() => {
       const button = document.createElement("button");
       button.textContent = "Page control";
@@ -632,7 +632,7 @@ test.describe("renderer", () => {
     )).toBe(true);
     await page.evaluate(() => { window.__endwinStage = 1; });
     await expect.poll(() => hasStatus("resumed-with-resize")).toBe(true);
-    await expect(page.locator(".screen")).toBeVisible();
+    await expect(page.locator("#pdc-screen")).toBeVisible();
     await page.keyboard.press("z");
     await page.evaluate(() => document.dispatchEvent(new MouseEvent("mouseup", {
       bubbles: true, button: 0
@@ -645,13 +645,13 @@ test.describe("renderer", () => {
 
     await page.evaluate(() => { window.__endwinStage = 2; });
     await expect.poll(() => hasStatus("suspended-again")).toBe(true);
-    await expect(page.locator(".screen")).toBeHidden();
+    await expect(page.locator("#pdc-screen")).toBeHidden();
     await page.evaluate(() => { window.__endwinStage = 3; });
     await expect.poll(() => hasStatus("refreshed")).toBe(true);
-    await expect(page.locator(".screen")).toBeVisible();
+    await expect(page.locator("#pdc-screen")).toBeVisible();
     await page.evaluate(() => { window.__endwinStage = 4; });
     await expect.poll(() => hasStatus("complete")).toBe(true);
-    await expect(page.locator(".screen")).toHaveCount(0);
+    await expect(page.locator("#pdc-screen")).toHaveCount(0);
     await assertNoErrors(page);
   });
 
@@ -664,20 +664,20 @@ test.describe("renderer", () => {
       ), { since: eventCursor, detail });
 
     await expect.poll(() => hasStatus("first")).toBe(true);
-    await expect(page.locator(".screen .layer.text").first()).toContainText("first screen");
+    await expect(page.locator("#pdc-screen .layer.text").first()).toContainText("first screen");
     await page.evaluate(() => { window.__newtermStage = 1; });
     await expect.poll(() => hasStatus("deleted")).toBe(true);
-    await expect(page.locator(".screen")).toHaveCount(0);
+    await expect(page.locator("#pdc-screen")).toHaveCount(0);
 
     await page.evaluate(() => { window.__newtermStage = 2; });
     await expect.poll(() => hasStatus("second")).toBe(true);
-    await expect(page.locator(".screen")).toHaveCount(1);
-    await expect(page.locator(".screen .layer.text").first()).toContainText("second screen");
+    await expect(page.locator("#pdc-screen")).toHaveCount(1);
+    await expect(page.locator("#pdc-screen .layer.text").first()).toContainText("second screen");
     await page.keyboard.press("z");
     await expect.poll(() => hasStatus("input")).toBe(true);
     await page.evaluate(() => { window.__newtermStage = 3; });
     await expect.poll(() => hasStatus("complete")).toBe(true);
-    await expect(page.locator(".screen")).toHaveCount(0);
+    await expect(page.locator("#pdc-screen")).toHaveCount(0);
     await assertNoErrors(page);
   });
 
@@ -705,7 +705,7 @@ test.describe("renderer", () => {
     await gotoRenderer(page);
     await runFixtureAndAssertCompletion(page, "fixture_rendering");
 
-    const screen = page.locator(".screen").first();
+    const screen = page.locator("#pdc-screen").first();
     await expect(screen).toBeVisible();
     await expect(screen).toHaveScreenshot("fixture-rendering.png");
   });

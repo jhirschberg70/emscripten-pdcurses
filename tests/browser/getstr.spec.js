@@ -82,7 +82,7 @@ async function runGetstrTest(page, config, inputSequence) {
   }, config);
 
   const eventCursor = await launchFixture(page, "fixture_getstr");
-  await expect(page.locator(".screen").first()).toBeVisible();
+  await expect(page.locator("#pdc-screen").first()).toBeVisible();
 
   if (inputSequence && inputSequence.length > 0) {
     await sendInput(page, inputSequence);

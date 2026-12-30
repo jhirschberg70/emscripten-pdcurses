@@ -938,7 +938,6 @@ export class PDCurses {
       }
     }
     this.screenElement = document.createElement("dialog");
-    this.screenElement.className = "screen";
     this.screenElement.id = this.SCREEN_ID;
     this.screenElement.ariaLabel = "terminal";
     this.screenElement.style.visibility = "hidden";
@@ -1416,7 +1415,7 @@ export class PDCurses {
 
     this.cursorElement.style.setProperty("animation-name", "none");
     this.cursorElement.offsetWidth;
-    this.cursorElement.style.setProperty("animation-name", "blink-cursor");
+    this.cursorElement.style.setProperty("animation-name", "pdc-blink-cursor");
   }
 
   set_key_notify(heap, keyReady) {
