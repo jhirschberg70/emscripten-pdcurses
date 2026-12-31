@@ -122,7 +122,7 @@ endif()
 
 if(PDCURSES_BUILD_FIXTURES)
     set(fixtures
-        fixture_clipboard fixture_endwin fixture_getstr fixture_keyboard fixture_mouse
+        fixture_cchar fixture_clipboard fixture_endwin fixture_getstr fixture_keyboard fixture_mouse
         fixture_line_color fixture_newterm fixture_rendering fixture_resize fixture_resize_cursor fixture_slk fixture_tracedump fixture_unicode
     )
     add_custom_target(fixtures)

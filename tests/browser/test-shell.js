@@ -2,6 +2,7 @@ import { startPDCursesShell } from "./browser-shell.js";
 
 const fixtures = [
   { name: "fixture_rendering", script: "fixture_rendering.js" },
+  { name: "fixture_cchar", script: "fixture_cchar.js" },
   { name: "fixture_line_color", script: "fixture_line_color.js" },
   { name: "fixture_resize", script: "fixture_resize.js" },
   { name: "fixture_resize_cursor", script: "fixture_resize_cursor.js" },
